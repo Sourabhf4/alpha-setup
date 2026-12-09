@@ -484,43 +484,66 @@ JENKINS_WORKDIR=/home/jenkins/agent
 
 ### Declarative Pipeline Example
 ```groovy
+
 pipeline {
     agent {
-        label 'ecs-agent'
+        label 'ecs2'
     }
-    
-    environment {
-        AWS_DEFAULT_REGION = 'us-east-1'
-    }
-    
+
     stages {
+
+        stage('Check Agent') {
+            steps {
+                echo 'Running on ECS Worker'
+                sh 'hostname'
+                sh 'whoami'
+                sh 'pwd'
+            }
+        }
+
         stage('Checkout') {
             steps {
-                checkout scm
+                echo 'Checkout stage'
+                sh 'echo Git checkout successful'
             }
         }
-        
+
         stage('Build') {
             steps {
-                sh 'echo "Building on ECS agent..."'
-                sh 'docker --version'
-                sh 'aws --version'
+                echo 'Build stage'
+                sh 'echo Building application'
+                sh 'mkdir -p build'
+                sh 'echo Hello Jenkins ECS > build/app.txt'
+                sh 'ls -l build/'
             }
         }
-        
+
         stage('Test') {
             steps {
-                sh 'echo "Running tests on ECS agent..."'
+                echo 'Test stage'
+                sh 'cat build/app.txt'
+                sh 'test -f build/app.txt'
+                echo 'All tests passed!'
             }
         }
+
     }
-    
+
     post {
+        success {
+            echo 'Pipeline executed successfully on ECS Worker!'
+        }
+
+        failure {
+            echo 'Pipeline failed!'
+        }
+
         always {
-            cleanWs()
+            echo 'Pipeline execution completed'
         }
     }
 }
+
 ```
 
 
